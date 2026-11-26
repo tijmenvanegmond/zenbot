@@ -44,6 +44,7 @@ Zenbot is a **multi-AI powered Discord bot** with a sardonic personality. Built 
 - `PIPER_URL` - Piper TTS endpoint (defaults to `http://localhost:8080`)
 - `ZENBOT_DATA_DIR` - Where `zenbot.db` lives (defaults to `./data`, mounted in docker-compose)
 - `VOICE_LOG_DAYS` - Days of voice transcript kept for conversation recall (default 30, `0` stores none)
+- `TZ` - Timezone (e.g. `Europe/Amsterdam`) for recall's "yesterday"/"last tuesday" and the times it quotes. Containers default to UTC
 - `DISCORD_DEV_TOKEN` - Separate test bot token used by `npm run dev`
 - `LIVE_BOT_URL` - Where `npm run dev` checks for the live bot (defaults to `http://localhost:3001/`)
 
@@ -106,7 +107,7 @@ Zenbot uses a unified actions system that provides a single interface for functi
 ### @Zenbot Chat - Where Tool Calling Lives
 
 - Mentioning the bot starts a free conversation through `ZenbotService.converse()` with function calling
-- Tools offered: `read_channel_quote`, `roll_dice`, `channel_management`, `rename_user`, `leave_voice`, `save_quote`, `set_alias`, `remember`, `forget`. Excluded: `speak`, voice control, listening, conference
+- Tools offered: `read_channel_quote`, `roll_dice`, `channel_management`, `rename_user`, `leave_voice`, `save_quote`, `set_alias`, `remember`, `forget`, `recall`. Excluded: `speak`, voice control, listening, conference
 - `save_quote` (AI-only, "quote that!") posts a line from the voice room log to the quotes channel as `Name: "text"`, which `/quote` reads back. The AI only picks which line (`speaker`, `about`); the words always come from the transcript, so it can't invent a quote. Same line is saved once
 - People go by several names (`services/people.ts`): display name, server nickname, global name, username, plus aliases taught with `set_alias` ("call me Nem"; newest = preferred). Aliases are per guild in `zenbot.db` (see Long-term memory). Zenbot sees "Nem (aka The worst of us, nemjit)", calls people by their preferred name, and `findMemberByName` resolves any name for renaming, `save_quote` and the `/quote` speaker filter (whole-word match). `set_alias` follows the rename rule: yourself or people in voice with you
 - Memories (`services/memories.ts`, in `zenbot.db`): notes about people, the server and Zenbot itself. `remember` saves one when asked, or on Zenbot's own initiative when something memorable is said (`overheard`, shown to the AI as hearsay); `forget` deletes - anyone for notes about themselves, the server or Zenbot, otherwise only whoever taught it. Recall (`recallMemories`, no extra requests) scores notes for each chat request: topic (full-text match on the message plus recent voice lines, stemmed), who (speaker > named > in voice > Zenbot > server), age (<7d, <30d) and -0.5 for overheard. Max 10 notes, the speaker's best 2 always in, nothing under score 1 - so old unrelated notes stay out. Caps: 15 per person, 30 server, 200 chars
@@ -130,7 +131,9 @@ Zenbot uses a unified actions system that provides a single interface for functi
 - `services/db.ts`: one SQLite file via Node's built-in `node:sqlite` (no native dependency, no server), in `ZENBOT_DATA_DIR` (`./data`, a docker-compose volume, so it survives rebuilds). WAL mode, opened at startup
 - Tables: `aliases`, `memories` (+ FTS5 index `memories_fts`), `voice_lines` (+ `voice_lines_fts`). Indexes are stemmed (`porter unicode61`) and kept in sync by triggers
 - Schema changes: append to `MIGRATIONS`; `PRAGMA user_version` tracks what ran. Migration 1 also imported the old `aliases.json`/`memories.json` (renamed to `*.migrated`)
-- `voice_lines`: every room-log line (spoken, typed-from-voice, Zenbot's replies), pruned past `VOICE_LOG_DAYS` daily. Groundwork for conversation recall ("what did Osha say about the raid?") - nothing reads it yet
+- `voice_lines`: every room-log line (spoken, typed-from-voice, Zenbot's replies), pruned past `VOICE_LOG_DAYS` daily. Read by `recall` (below)
+- `recall` (AI-only, `voice/conversationRecall.ts`): "what did Osha say about the raid last week?". Optional `about` (FTS topic), `who` (any name/alias, "me", "you"), `when` (`parseWhen`: today, yesterday, last night, this/last week, weekdays, "3 days ago", "past 2 hours"; local time via `TZ`). Returns excerpts: each hit with 2 lines before and 4 after (answers follow questions) within 3 minutes, merged when they touch, max 5 excerpts / 30 lines. Topic + who with no direct hit: finds the topic from anyone and keeps excerpts where that person speaks ("count me in" after "raid on friday?"). Nothing found: drops `when`, then `who` (never the topic) and tells the model what it dropped
+- Tool results reach the model in full (up to 4000 chars, `MAX_TOOL_RESULT_CHARS`). They used to be cut to 140, which made the model invent the rest of excerpts and quotes
 - Tests get a per-worker temp `ZENBOT_DATA_DIR` (`test/setup/globals.ts`); `resetDb()` gives a fresh file
 
 ### /listen - Voice Conversation

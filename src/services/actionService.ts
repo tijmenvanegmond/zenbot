@@ -22,6 +22,7 @@ import {
   ForgetAction,
   RememberAction,
 } from "../actions/information/memoryActions";
+import { RecallAction } from "../actions/information/recallAction";
 import { ConferenceAction } from "../actions/ai/conferenceAction";
 
 /**
@@ -69,6 +70,7 @@ export class ActionService {
     this.registry.register(new SetAliasAction());
     this.registry.register(new RememberAction());
     this.registry.register(new ForgetAction());
+    this.registry.register(new RecallAction());
 
     // AI actions
     this.registry.register(new ConferenceAction());

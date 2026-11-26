@@ -61,6 +61,9 @@ export class AIUnavailableError extends Error {
   }
 }
 
+/** Longest tool result handed back to the model */
+const MAX_TOOL_RESULT_CHARS = 4000;
+
 export class ZenbotService {
   private static instance: ZenbotService | null = null;
   // null when no AI provider is configured - AI-backed methods then throw
@@ -486,8 +489,10 @@ export class ZenbotService {
           );
 
           const actionDuration = Date.now() - actionStartTime;
+          // The model gets the whole result (recall excerpts, quotes...);
+          // cutting it short made it invent the rest. Only the log is short.
           const summary = result.success
-            ? `${call.name} success${result.responseText ? `: ${result.responseText.substring(0, 140)}` : ""}`
+            ? `${call.name} success${result.responseText ? `: ${result.responseText.substring(0, MAX_TOOL_RESULT_CHARS)}` : ""}`
             : `${call.name} failed: ${result.error}`;
 
           logger.info(
