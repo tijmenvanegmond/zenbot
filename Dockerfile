@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 
 # Security patches released after the base image was built (openssl, zlib...)
@@ -14,5 +14,4 @@ COPY personalities personalities
 
 # Port will be set via environment variable (default 3001)
 EXPOSE 3001
-# node:sqlite (zenbot.db) is "experimental" on Node 22 and says so on start
-CMD ["node", "--disable-warning=ExperimentalWarning", "dist/app.js"]
+CMD ["node", "dist/app.js"]

@@ -131,7 +131,6 @@ Zenbot uses a unified actions system that provides a single interface for functi
 - Tables: `aliases`, `memories` (+ FTS5 index `memories_fts`), `voice_lines` (+ `voice_lines_fts`). Indexes are stemmed (`porter unicode61`) and kept in sync by triggers
 - Schema changes: append to `MIGRATIONS`; `PRAGMA user_version` tracks what ran. Migration 1 also imported the old `aliases.json`/`memories.json` (renamed to `*.migrated`)
 - `voice_lines`: every room-log line (spoken, typed-from-voice, Zenbot's replies), pruned past `VOICE_LOG_DAYS` daily. Groundwork for conversation recall ("what did Osha say about the raid?") - nothing reads it yet
-- Node 22 calls `node:sqlite` experimental; the Dockerfile passes `--disable-warning=ExperimentalWarning`
 - Tests get a per-worker temp `ZENBOT_DATA_DIR` (`test/setup/globals.ts`); `resetDb()` gives a fresh file
 
 ### /listen - Voice Conversation
