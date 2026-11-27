@@ -532,8 +532,9 @@ export class ListenControlAction implements ZenAction {
               wavBuffer.length >= MIN_WAV_SIZE_BYTES
             ) {
               // Transcribe using the WAV buffer directly
-              // Opt-in word list only: hinted names also get "heard" in
-              // clicks (see vocabulary.ts), so voice members aren't added
+              // "Zenbot" is always hinted; beyond it an opt-in list only:
+              // hinted names also get "heard" in clicks (see vocabulary.ts),
+              // so voice members aren't added
               const transcription = await transcribeSpeech(
                 wavBuffer,
                 SPEECH_HINTS,

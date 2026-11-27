@@ -2,7 +2,11 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { FAST_GEMINI_MODEL } from "./ai/providers/geminiProvider";
 import { OpenAIService } from "./openaiService";
 import { logger } from "../utils/logger";
-import { fixKnownMishearings } from "./voice/vocabulary";
+import {
+  fixKnownMishearings,
+  isOnlyHints,
+  ZENBOT_HINT,
+} from "./voice/vocabulary";
 
 /**
  * Speech-to-text for /listen. Gemini (free tier, the key Zenbot already uses)
@@ -12,10 +16,10 @@ import { fixKnownMishearings } from "./voice/vocabulary";
 const NO_SPEECH = "[no speech]";
 const TARGET_RATE = 16000;
 
-// No hint about the bot's name. With one, the model writes "Zenbot" for
-// breaths and clicks (tested: 0.6s of noise at -42 dBFS -> "Zenbot"), even
-// when told to only write it when said. Without it the name comes out
-// misheard ("Tim Bolts", "Then Bolt") - WAKE_WORD matches those instead.
+// "Zenbot" is always hinted, so the name comes out right instead of "Tim
+// Bolts". The price: the model writes "Zenbot" for breaths and clicks
+// (tested: 0.6s of noise at -42 dBFS -> "Zenbot"), even when told to only
+// write it when said - so a transcript of only hinted words is dropped.
 const TRANSCRIBE_PROMPT = `Transcribe the speech in this audio exactly, in the language spoken. Only write words that are clearly spoken - never guess. Reply with only the transcript - no quotes, labels or commentary. If there is no clear speech (silence, breathing, noise, a cough, a click), reply with exactly: ${NO_SPEECH}`;
 
 const hintLine = (hints: string[]): string => {
@@ -49,12 +53,14 @@ let gemini: GoogleGenerativeAI | null = null;
 
 /**
  * `hints`: names and words to spell correctly if they're said (see
- * vocabulary.ts - never the wake word). Known mishearings are fixed after.
+ * vocabulary.ts); "Zenbot" is always among them. Known mishearings are fixed
+ * after, and a transcript of only hinted words counts as noise.
  */
 export const transcribeSpeech = async (
   wav: Buffer,
-  hints: string[] = [],
+  extraHints: string[] = [],
 ): Promise<string> => {
+  const hints = [ZENBOT_HINT, ...extraHints];
   const googleKey = process.env.GOOGLE_AI_API_KEY;
   if (googleKey) {
     gemini ??= new GoogleGenerativeAI(googleKey);
@@ -71,9 +77,13 @@ export const transcribeSpeech = async (
     logger.debug(
       `🎤 Gemini transcription (${wav.length} -> ${audio.length} bytes): "${text}"`,
     );
-    return text === NO_SPEECH || text.includes(NO_SPEECH)
-      ? ""
-      : fixKnownMishearings(text);
+    if (text === NO_SPEECH || text.includes(NO_SPEECH)) return "";
+    const fixed = fixKnownMishearings(text);
+    if (isOnlyHints(fixed, hints)) {
+      logger.info(`🎤 Dropping "${fixed}": only a hinted word (likely noise)`);
+      return "";
+    }
+    return fixed;
   }
 
   if (process.env.OPENAI_API_KEY) {

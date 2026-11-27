@@ -1,22 +1,26 @@
 /**
  * Words speech-to-text gets wrong, in two lists that work differently:
  *
- * - SPEECH_HINTS go into the transcription prompt ("spell these like this").
- *   For names and server slang, sparingly. Never put "Zenbot" here: hinted, the
- *   model writes it for breaths and clicks (tested), and the name is what
- *   makes Zenbot answer.
+ * - Hints go into the transcription prompt ("spell these like this"):
+ *   "Zenbot" always, plus SPEECH_HINTS for names and server slang, sparingly.
+ *   A hinted word gets "heard" in breaths and clicks (tested: 0.6s of noise
+ *   -> "Zenbot"), but noise only ever produces the word on its own - so a
+ *   transcript that is nothing but hinted words is dropped (isOnlyHints).
  * - KNOWN_MISHEARINGS fix words after transcription. They only rewrite
- *   what was actually heard, so they can't invent anything - the safe place
- *   for the wake word.
+ *   what was actually heard, so they can't invent anything.
  */
 
+/** Always hinted: the name that makes Zenbot answer */
+export const ZENBOT_HINT = "Zenbot";
+
 /**
- * Server-specific names and words for the transcription prompt. Hints carry
- * a cost: noise that slips past the level gate can come back as a hinted
- * word (tested: a click burst -> "The worst of us"). So this is opt-in and
- * the people in voice are NOT added automatically. Add a word when it's
- * misheard often and matters; prefer KNOWN_MISHEARINGS when the mishearing
- * is predictable.
+ * Server-specific names and words for the transcription prompt, on top of
+ * ZENBOT_HINT. Noise that slips past the level gate can come back as a
+ * hinted word (tested: a click burst -> "The worst of us"); isOnlyHints
+ * drops those, but a hint can still replace a real word mid-sentence. So
+ * this is opt-in and the people in voice are NOT added automatically. Add a
+ * word when it's misheard often and matters; prefer KNOWN_MISHEARINGS when
+ * the mishearing is predictable.
  */
 export const SPEECH_HINTS: string[] = [
   // e.g. "Osha", "Murloc", "Zenyatta"
@@ -45,3 +49,30 @@ export const fixKnownMishearings = (text: string): string =>
     (fixed, [pattern, replacement]) => fixed.replace(pattern, replacement),
     text,
   );
+
+const plainWords = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(" ");
+
+/**
+ * The transcript is nothing but hinted words ("Zenbot.", "Zenbot? Zenbot",
+ * "The worst of us!"): what a hinted model makes of a breath or click.
+ * Someone calling Zenbot by name alone loses out - real speech says more.
+ */
+export const isOnlyHints = (text: string, hints: string[]): boolean => {
+  let rest = ` ${plainWords(text)} `;
+  if (!rest.trim()) return false;
+  for (const hint of hints.map(plainWords).filter(Boolean)) {
+    // Repeat until stable so "zenbot zenbot" goes too (matches share spaces)
+    let previous;
+    do {
+      previous = rest;
+      rest = rest.replace(` ${hint} `, " ");
+    } while (rest !== previous);
+  }
+  return rest.trim() === "";
+};

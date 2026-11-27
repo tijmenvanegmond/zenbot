@@ -1,5 +1,33 @@
 import { describe, it, expect } from "vitest";
-import { fixKnownMishearings } from "../../src/services/voice/vocabulary";
+import {
+  fixKnownMishearings,
+  isOnlyHints,
+} from "../../src/services/voice/vocabulary";
+
+describe("isOnlyHints", () => {
+  const hints = ["Zenbot", "The worst of us"];
+
+  it.each([
+    "Zenbot",
+    "Zenbot.",
+    "zenbot?",
+    "Zenbot. Zenbot!",
+    "The worst of us",
+  ])("drops a lone hint: %s", (text) => {
+    expect(isOnlyHints(text, hints)).toBe(true);
+  });
+
+  it.each([
+    "Zenbot, leave",
+    "hey Zenbot",
+    "the worst",
+    "Zenbots are dumb",
+    "",
+    "...",
+  ])("keeps: %s", (text) => {
+    expect(isOnlyHints(text, hints)).toBe(false);
+  });
+});
 
 describe("fixKnownMishearings", () => {
   it.each([
