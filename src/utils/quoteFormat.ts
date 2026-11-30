@@ -31,6 +31,8 @@ export const formatQuoteForSpeech = (quote: EnrichedQuote): string =>
 export const formatQuoteForDisplay = (
   quote: EnrichedQuote,
   channelName: string,
+  /** Where the quote was posted, to link back to it */
+  source?: { guildId: string; channelId: string },
 ): string => {
   const body = linesOf(quote)
     .map((line) =>
@@ -38,5 +40,16 @@ export const formatQuoteForDisplay = (
     )
     .join("\n");
 
-  return `💬 **From #${channelName}** (shared by ${quote.poster.displayName})\n${body}`;
+  const link = source
+    ? ` · [jump to quote](${quoteUrl(source.guildId, source.channelId, quote.id)})`
+    : "";
+  return `💬 **From #${channelName}** (shared by ${quote.poster.displayName})${link}\n${body}`;
 };
+
+/** Discord link to the message a quote came from */
+export const quoteUrl = (
+  guildId: string,
+  channelId: string,
+  messageId: string,
+): string =>
+  `https://discord.com/channels/${guildId}/${channelId}/${messageId}`;

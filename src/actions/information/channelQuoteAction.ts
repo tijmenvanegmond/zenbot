@@ -142,6 +142,7 @@ export class ChannelQuoteAction implements ZenAction {
       const responseContent = formatQuoteForDisplay(
         randomQuote,
         quoteChannel.name,
+        { guildId: guild.id, channelId: quoteChannel.id },
       );
 
       // Speak it ourselves for commands/API. When the AI calls this as a

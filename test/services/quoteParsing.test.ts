@@ -137,6 +137,16 @@ describe("formatQuoteForDisplay", () => {
         "> **Murloc:** seagulls",
     );
   });
+
+  it("links back to the original message", () => {
+    const display = formatQuoteForDisplay(enrich('Osha:"pelican"'), "quotes", {
+      guildId: "g",
+      channelId: "c",
+    });
+    expect(display.split("\n")[0]).toBe(
+      "💬 **From #quotes** (shared by Poster) · [jump to quote](https://discord.com/channels/g/c/1)",
+    );
+  });
 });
 
 describe("getCuratedRemark", () => {
