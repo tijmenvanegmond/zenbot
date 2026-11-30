@@ -337,5 +337,5 @@ export const describeMemories = (
     ([label, notes]) =>
       `- ${label === "You" ? "About you" : label === "The server" ? "The server" : `About ${label}`}: ${notes.join("; ")}`,
   );
-  return `(Your notes - things you remember. Bring one up when it fits; never recite the list. "Overheard" notes may be mis-transcribed, so treat them as hearsay:\n${lines.join("\n")})`;
+  return `(Your notes - things you remember. Use them when asked, or for the occasional callback when one really fits; most replies shouldn't mention them, and never the same one twice in a row. Never recite the list. "Overheard" notes may be mis-transcribed, so treat them as hearsay:\n${lines.join("\n")})`;
 };

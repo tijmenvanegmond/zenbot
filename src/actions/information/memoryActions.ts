@@ -70,7 +70,7 @@ export class RememberAction implements ZenAction {
   schema = {
     name: "remember",
     description:
-      'Save a short note to remember later: a fact about someone ("Osha hates pineapple pizza"), something that happened ("game night ended in a dice feud"), or about you. Use when asked ("remember that..."), or on your own, rarely, when something genuinely memorable is said - set overheard then. Not for small talk.',
+      'Save a short note to remember later: a fact about someone ("Osha hates pineapple pizza"), something that happened ("game night ended in a dice feud"), or about you. Use when asked ("remember that..."), or on your own when you hear something worth bringing up later: a plan, a running joke, a strong opinion, a win or a humiliation, something they are into - set overheard then. Not for small talk or what your notes already say.',
     parameters: {
       type: "object" as const,
       properties: {
