@@ -4,6 +4,7 @@ import { OpenAIService } from "./openaiService";
 import { logger } from "../utils/logger";
 import {
   fixKnownMishearings,
+  isNoiseArtifact,
   isOnlyHints,
   ZENBOT_HINT,
 } from "./voice/vocabulary";
@@ -81,6 +82,10 @@ export const transcribeSpeech = async (
     const fixed = fixKnownMishearings(text);
     if (isOnlyHints(fixed, hints)) {
       logger.info(`🎤 Dropping "${fixed}": only a hinted word (likely noise)`);
+      return "";
+    }
+    if (isNoiseArtifact(fixed)) {
+      logger.info(`🎤 Dropping "${fixed}": a noise artifact`);
       return "";
     }
     return fixed;

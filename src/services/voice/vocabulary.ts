@@ -50,6 +50,14 @@ export const fixKnownMishearings = (text: string): string =>
     text,
   );
 
+/**
+ * What transcription makes of some noise besides hinted words: an empty
+ * timestamp, "00:00" (2 of 24 noise clips in a stress test; "9:00" for "nine
+ * o'clock" is real and stays)
+ */
+export const isNoiseArtifact = (text: string): boolean =>
+  /^[\s0:.,]*0[\s0:.,]*$/.test(text);
+
 const plainWords = (text: string) =>
   text
     .toLowerCase()

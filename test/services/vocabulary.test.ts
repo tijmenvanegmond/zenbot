@@ -1,8 +1,19 @@
 import { describe, it, expect } from "vitest";
 import {
   fixKnownMishearings,
+  isNoiseArtifact,
   isOnlyHints,
 } from "../../src/services/voice/vocabulary";
+
+describe("isNoiseArtifact", () => {
+  it.each(["00:00", "0:00", "00:00:00", " 00:00. "])("drops %s", (text) => {
+    expect(isNoiseArtifact(text)).toBe(true);
+  });
+
+  it.each(["9:00", "2 to 1", "10", "Okay.", ""])("keeps %s", (text) => {
+    expect(isNoiseArtifact(text)).toBe(false);
+  });
+});
 
 describe("isOnlyHints", () => {
   const hints = ["Zenbot", "The worst of us"];
