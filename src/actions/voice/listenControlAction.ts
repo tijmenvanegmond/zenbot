@@ -493,12 +493,15 @@ export class ListenControlAction implements ZenAction {
 
         logger.info(`🎤 User ${userId} stopped speaking`);
 
-        // Check speaking duration
+        // Take this utterance's audio and start time now, before the slow
+        // transcription below: if they speak again meanwhile, the next
+        // utterance gets fresh entries that this handler must not wipe
+        // (it did - the next line came out as "0ms, too short")
         const startTime = userSpeakStartTimes.get(userId);
         const speakingDuration = startTime ? Date.now() - startTime : 0;
-
-        // Get PCM data for this user and convert to WAV
         const userPcmBuffers = pcmBuffers.get(userId) || [];
+        pcmBuffers.delete(userId);
+        userSpeakStartTimes.delete(userId);
         if (userPcmBuffers.length > 0) {
           try {
             // Convert PCM to WAV buffer
@@ -562,10 +565,6 @@ export class ListenControlAction implements ZenAction {
               transcriptionError,
             );
           }
-
-          // Clean up PCM buffers and timing for this user
-          pcmBuffers.delete(userId);
-          userSpeakStartTimes.delete(userId);
         } else {
           logger.info(`🎤 No PCM data recorded for user ${userId}`);
         }
