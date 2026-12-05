@@ -36,5 +36,7 @@ services:
       - /tmp/zenbot:/tmp/zenbot
       # Things people teach Zenbot (aliases) - survives rebuilds
       - ./data:/app/data
+      # Logs - survive rebuilds, so a session can be checked afterwards
+      - ./logs:/app/logs
 
 # Volumes no longer needed - voice models baked into image
