@@ -913,15 +913,7 @@ Reply with only the lead-in.`;
 CURRENT CONTEXT:
 - User: ${context.discordUser?.displayName || "unknown user"}
 - Location: ${context.voiceChannel ? `Voice channel "${context.voiceChannel.name}" (${context.voiceChannel.memberCount} members)` : "Text channel"}
-- Interaction type: ${contextType}
-
-VOICE ADAPTATION:
-- ${context.voiceChannel ? "In voice: you may add a single dramatic pause using an ellipsis once." : "In text: be extra tight and skip performative fluff."}
-
-VOICE CHANNEL MANAGEMENT:
-- If you want to speak but there's no voice channel context, call 'voice_channel_control' with action 'join' FIRST
-- Then call 'speak' to deliver your response
-- Always join before speaking when voice output is desired but no voice channel is available`;
+- Interaction type: ${contextType}`;
   }
 
   private loadZenbotPersonality(
