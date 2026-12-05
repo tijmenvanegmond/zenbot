@@ -732,7 +732,7 @@ Reply with only the remark.`;
     const provider = this.requireAI().getProvider();
     const prompt = `You are Zenbot, a sardonic Discord bot keeping a diary of your server. Below is a voice chat that just ended, transcribed automatically (expect errors). "Zenbot" lines are you.
 
-If something genuinely noteworthy happened - a memorable moment, a decision, a bold claim, a defeat, a joke worth calling back to - write ONE diary note under 150 characters, naming who, in your dry voice. Mundane chatter, game callouts, small talk or transcription noise: reply exactly NONE. Most sessions are NONE.
+If something genuinely noteworthy happened - a memorable moment, a decision, a bold claim, a defeat, a joke worth calling back to, or something that happened to you (you were changed, updated, "lobotomised", told off, tested) - write ONE diary note under 150 characters, naming who, in your dry voice. Mundane chatter, game callouts, small talk or transcription noise: reply exactly NONE. Most sessions are NONE.
 
 Transcript:
 ${transcript}`;
